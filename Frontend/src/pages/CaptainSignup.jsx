@@ -1,33 +1,62 @@
-import React, { useState } from "react";
+import React, { useContext, useState } from "react";
 import uber from "../assets/Uber-Logo.png";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { CaptainDataContext } from "../context/CaptainContext";
+import axios from "axios";
 
 function CaptainSignup() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
-  const [userData, setUserData] = useState({});
+  const [color, setColor] = useState("");
+  const [capactiy, setCapactiy] = useState("");
+  const [vehicleType, setVehicleType] = useState("");
+  const [plate, setPlate] = useState("");
+  const { captain, setCaptain } = useContext(CaptainDataContext);
+
+  const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setUserData({
-      email,
-      password,
-      fullName: { firstName: firstName, lastName: lastName },
-    });
 
-    setEmail("");
-    setPassword("");
-    setFirstName("");
-    setLastName("");
+    try {
+      const captainData = {
+        fullname: {
+          firstname: firstName,
+          lastname: lastName,
+        },
+        email,
+        password,
+        vehicle: {
+          color,
+          plate,
+          capacity: Number(capactiy),
+          vehicleType,
+        },
+      };
+
+      const response = await axios.post(
+        `${import.meta.env.VITE_BASE_URL}/captain/register`,
+        captainData,
+        { withCredentials: true }
+      );
+
+      if (response.status === 201) {
+        setCaptain(response.data.captain);
+        localStorage.setItem("token", response.data.token);
+        navigate("/captain-home");
+      }
+    } catch (error) {
+      console.error(error.response?.data);
+    }
   };
 
   return (
     <div className="p-7 h-screen flex flex-col justify-between">
       <div>
         <img src={uber} alt="" className="w-16 mb-10" />
-        <form>
+        <form onSubmit={handleSubmit}>
           <h3 className="text-base font-medium mb-2 ">What's your name</h3>
           <div className="flex gap-4 mb-5">
             <input
@@ -66,8 +95,53 @@ function CaptainSignup() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
+
+          <h3 className="text-base font-medium mb-2 ">
+            Enter Vehicle Information
+          </h3>
+          <div className="flex gap-4">
+            <input
+              type="text"
+              required
+              placeholder="Vehicle Color"
+              className="bg-[#eeeeee] mb-5 w-1/2 rounded px-4 py-2 border text-lg placeholder:text-base"
+              value={color}
+              onChange={(e) => setColor(e.target.value)}
+            />
+
+            <input
+              type="number"
+              required
+              placeholder="Vehicle Capacity"
+              className="bg-[#eeeeee] mb-5 w-1/2 rounded px-4 py-2 border text-lg placeholder:text-base"
+              value={capactiy}
+              onChange={(e) => setCapactiy(e.target.value)}
+            />
+          </div>
+          <div className="flex gap-4 mb-5">
+            <input
+              type="text"
+              required
+              placeholder="Vehicle Plate"
+              className="bg-[#eeeeee] w-1/2 rounded px-4 py-2 border text-lg placeholder:text-base"
+              value={plate}
+              onChange={(e) => setPlate(e.target.value)}
+            />
+
+            <select
+              className="bg-[#eeeeee] rounded px-4 py-2 border w-full text-lg placeholder:text-base"
+              value={vehicleType}
+              onChange={(e) => setVehicleType(e.target.value)}
+            >
+              <option value="">Select Vehicle Type</option>
+              <option value="car">Car</option>
+              <option value="auto">Auto</option>
+              <option value="motorcycle">Motorcycle</option>
+            </select>
+          </div>
+
           <button className="bg-[#111] text-white mb-3 rounded px-4 py-2 w-full text-lg placeholder:text-base">
-            Login
+            Create Captain Account
           </button>
           <p className="text-center">
             Already have an account?

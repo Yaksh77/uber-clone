@@ -1,15 +1,33 @@
-import React, { useState } from "react";
+import React, { useContext, useState } from "react";
 import uber from "../assets/Uber-Logo.png";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { CaptainDataContext } from "../context/CaptainContext";
+import axios from "axios";
 
 function CaptainLogin() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [captainData, setCaptainData] = useState({});
+  const navigate = useNavigate();
+  const { captain, setCaptain } = useContext(CaptainDataContext);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setCaptainData({ email, password });
+    const captain = {
+      email,
+      password,
+    };
+
+    const response = await axios.post(
+      `${import.meta.env.VITE_BASE_URL}/captain/login`,
+      captain,
+      { withCredentials: true }
+    );
+
+    if (response.status === 200) {
+      setCaptain(response.data.captain);
+      localStorage.setItem("token", response.data.token);
+      navigate("/captain-home");
+    }
 
     setEmail("");
     setPassword("");

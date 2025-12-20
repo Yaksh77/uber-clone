@@ -7,12 +7,19 @@ const { authUser } = require("../middlewares/auth.middleware");
 router.post(
   "/register",
   [
+    body("fullname.firstname")
+      .isLength({ min: 3 })
+      .withMessage("First name must be at least 3 characters"),
+
+    body("fullname.lastname")
+      .isLength({ min: 3 })
+      .withMessage("Last name must be at least 3 characters"),
+
     body("email").isEmail().withMessage("Please enter a valid email"),
-    body("firstname").isLength({ min: 3 }),
-    body("lastname").isLength({ min: 3 }),
+
     body("password")
       .isLength({ min: 6 })
-      .withMessage("Password must be atleast 6 characters long"),
+      .withMessage("Password must be at least 6 characters long"),
   ],
   userController.register
 );
