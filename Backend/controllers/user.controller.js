@@ -77,11 +77,11 @@ module.exports.profile = async (req, res, next) => {
 
 module.exports.logout = async (req, res, next) => {
   try {
-    res.clearCookie("token");
-
     const token = req.cookies.token || req.headers.authorization.split(" ")[1];
 
     await BlacklistedToken.create({ token });
+    res.clearCookie("token");
+
     res.status(200).json({ message: "User logged out successfully" });
   } catch (error) {
     res.status(500).json({ message: "Error logging out user", error });

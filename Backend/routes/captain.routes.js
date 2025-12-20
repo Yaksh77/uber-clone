@@ -3,6 +3,7 @@ const router = express.Router();
 const { body } = require("express-validator");
 // const { authCaptain } = require("../middlewares/auth.middleware");
 const captainController = require("../controllers/captain.controller");
+const { authCaptain } = require("../middlewares/auth.middleware");
 
 router.post(
   "/register",
@@ -20,5 +21,20 @@ router.post(
   ],
   captainController.captainRegister
 );
+
+router.post(
+  "/login",
+  [
+    body("email").isEmail().withMessage("Please enter a valid email"),
+    body("password")
+      .isLength({ min: 6 })
+      .withMessage("Password must be atleast 6 characters long"),
+  ],
+  captainController.captainLogin
+);
+
+router.get("/profile", authCaptain, captainController.captainProfile);
+
+router.get("/logout", authCaptain, captainController.captainLogout);
 
 module.exports = router;
