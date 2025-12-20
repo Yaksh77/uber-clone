@@ -11,7 +11,7 @@ function Home() {
           <h2 className="text-3xl font-bold">Get Started with Uber</h2>
           <Link
             to={"/login"}
-            className="flex w-full items-center justify-center bg-black text-white py-3 rounded mt-5"
+            className="flex w-full items-center justify-center bg-black text-white py-3 rounded-lg mt-5"
           >
             Continue
           </Link>
