@@ -2,13 +2,14 @@ const dotenv = require("dotenv");
 dotenv.config();
 const express = require("express");
 const cors = require("cors");
+const userRouter = require("./routes/user.routes");
 
 const app = express();
 app.use(cors());
 
-app.get("/", (req, res) => {
-  res.json({ message: "Har Har Mahadev" });
-  console.log("Har Har Mahadev from server");
-});
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+app.use("/user", userRouter);
 
 module.exports = app;
