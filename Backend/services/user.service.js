@@ -6,8 +6,9 @@ module.exports.createUser = async ({
   email,
   password,
 }) => {
-  if (!firstname || !lastname || !email || !password)
-    return res.status(400).json({ message: "All fields are required" });
+  if (!firstname || !lastname || !email || !password) {
+    throw new Error("All fields are required");
+  }
 
   const user = new User({
     fullname: {
@@ -18,5 +19,6 @@ module.exports.createUser = async ({
     password,
   });
 
+  await user.save();
   return user;
 };
