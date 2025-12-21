@@ -7,15 +7,52 @@ import { IoIosArrowDown } from "react-icons/io";
 import { FaUser } from "react-icons/fa";
 import LocationSearchPanel from "../components/LocationSearchPanel";
 import VehiclePanel from "../components/VehiclePanel";
+import ConfirmRide from "../components/ConfirmRide";
+import LookingForDriver from "../components/LookingForDriver";
 
 function Home() {
   const [pickup, setPickup] = useState("");
   const [destination, setDestination] = useState("");
   const [panelOpen, setPanelOpen] = useState(false);
   const [vehiclePanel, setVehiclePanel] = useState(false);
+  const [confirmRidePanel, setConfirmRidePanel] = useState(false);
+  const [selectedRide, setSelectedRide] = useState(null);
+  const [lookingForDriver, setLookingForDriver] = useState(false);
+  const lookingForDriverRef = useRef(null);
   const vehiclePanelRef = useRef(null);
   const panelRef = useRef(null);
   const panelCloseRef = useRef(null);
+  const confirmRidePanelRef = useRef(null);
+
+  const rides = [
+    {
+      id: "bike",
+      name: "Moto",
+      capacity: 1,
+      time: "1 min",
+      price: "₹79.50",
+      img: "https://cdn-icons-png.flaticon.com/512/2972/2972185.png",
+      desc: "Quick & affordable bike rides",
+    },
+    {
+      id: "auto",
+      name: "Auto",
+      capacity: 3,
+      time: "2 mins",
+      price: "₹99.00",
+      img: "https://tse4.mm.bing.net/th/id/OIP.gERohywpalGF3NjolmHt5wHaE7?pid=Api&P=0&h=180",
+      desc: "Budget-friendly auto rides",
+    },
+    {
+      id: "car",
+      name: "UberGo",
+      capacity: 4,
+      time: "3 mins",
+      price: "₹139.89",
+      img: "https://static.vecteezy.com/system/resources/previews/014/271/068/original/isometric-vehicle-3d-render-png.png",
+      desc: "Affordable, compact rides",
+    },
+  ];
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -58,6 +95,38 @@ function Home() {
       });
     }
   }, [vehiclePanel]);
+
+  useGSAP(() => {
+    if (confirmRidePanel) {
+      gsap.to(confirmRidePanelRef.current, {
+        y: 0,
+        duration: 0.4,
+        ease: "power3.out",
+      });
+    } else {
+      gsap.to(confirmRidePanelRef.current, {
+        y: "100%",
+        duration: 0.35,
+        ease: "power3.in",
+      });
+    }
+  }, [confirmRidePanel]);
+
+  useGSAP(() => {
+    if (lookingForDriver) {
+      gsap.to(lookingForDriverRef.current, {
+        y: 0,
+        duration: 0.4,
+        ease: "power3.out",
+      });
+    } else {
+      gsap.to(lookingForDriverRef.current, {
+        y: "100%",
+        duration: 0.35,
+        ease: "power3.in",
+      });
+    }
+  }, [lookingForDriver]);
 
   return (
     <div className="h-screen relative overflow-hidden bg-black">
@@ -126,7 +195,51 @@ function Home() {
         className="fixed bottom-0 left-0 w-full bg-white px-4 pb-5 z-20 rounded-t-3xl shadow-2xl"
         style={{ transform: "translateY(100%)" }}
       >
-        <VehiclePanel setVehiclePanel={setVehiclePanel} />
+        <VehiclePanel
+          rides={rides}
+          selectedRide={selectedRide}
+          setSelectedRide={setSelectedRide}
+          setConfirmRidePanel={setConfirmRidePanel}
+          setVehiclePanel={setVehiclePanel}
+        />
+      </div>
+
+      <div
+        ref={confirmRidePanelRef}
+        className="fixed bottom-0 left-0 w-full z-30"
+        style={{ transform: "translateY(100%)" }}
+      >
+        <ConfirmRide
+          rides={rides}
+          selectedRide={selectedRide}
+          pickup={pickup}
+          destination={destination}
+          setConfirmRidePanel={setConfirmRidePanel}
+          setLookingForDriver={setLookingForDriver}
+        />
+      </div>
+      <div
+        className="fixed bottom-0 left-0 w-full z-30"
+        style={{ transform: "translateY(100%)" }}
+      >
+        <ConfirmRide
+          rides={rides}
+          selectedRide={selectedRide}
+          pickup={pickup}
+          destination={destination}
+          setConfirmRidePanel={setConfirmRidePanel}
+        />
+      </div>
+      <div
+        ref={lookingForDriverRef}
+        className="fixed bottom-0 left-0 w-full z-40"
+        style={{ transform: "translateY(100%)" }}
+      >
+        <LookingForDriver
+          selectedRide={selectedRide}
+          pickup={pickup}
+          destination={destination}
+        />
       </div>
     </div>
   );
