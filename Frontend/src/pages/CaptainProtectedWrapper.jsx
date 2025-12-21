@@ -4,33 +4,39 @@ import { useNavigate } from "react-router-dom";
 import axios from "axios";
 
 function CaptainProtectedWrapper({ children }) {
-  const { captain, setCaptain } = useContext(CaptainDataContext);
+  const { setCaptain } = useContext(CaptainDataContext);
   const [isLoading, setIsLoading] = useState(true);
-  const token = localStorage.getItem("token");
   const navigate = useNavigate();
 
   useEffect(() => {
+    const token = localStorage.getItem("token");
+
     if (!token) {
       navigate("/captain-login");
+      return;
     }
-  }, [token, captain]);
 
-  axios
-    .get(`${import.meta.env.VITE_BASE_URL}/captain/profile`, {
-      headers: { Authorization: `Bearer ${token}` },
-      withCredentials: true,
-    })
-    .then((res) => {
-      if (res.status === 200) {
+    const fetchProfile = async () => {
+      try {
+        const res = await axios.get(
+          `${import.meta.env.VITE_BASE_URL}/captain/profile`,
+          {
+            headers: { Authorization: `Bearer ${token}` },
+            withCredentials: true,
+          }
+        );
+
         setCaptain(res.data.captain);
         setIsLoading(false);
+      } catch (error) {
+        console.log(error);
+        localStorage.removeItem("token");
+        navigate("/captain-login");
       }
-    })
-    .catch((err) => {
-      console.log(err);
-      localStorage.removeItem("token");
-      navigate("/captain-login");
-    });
+    };
+
+    fetchProfile();
+  }, []); // 🔥 EMPTY DEPENDENCY ARRAY
 
   if (isLoading) {
     return <div>Loading...</div>;
