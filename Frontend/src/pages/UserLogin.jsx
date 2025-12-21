@@ -50,7 +50,7 @@ function UserLogin() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
-          <h3 className="text-lg font-medium mb-2">Enter Pssword</h3>
+          <h3 className="text-lg font-medium mb-2">Enter Password</h3>
           <input
             type="password"
             required

@@ -1,7 +1,12 @@
 import React from "react";
 import { FaLocationDot, FaUser } from "react-icons/fa6";
 
-function LookingForDriver({ selectedRide, pickup, destination }) {
+function LookingForDriver({
+  selectedRide,
+  pickup,
+  destination,
+  setWaitingForDriver,
+}) {
   if (!selectedRide) return null;
 
   return (
@@ -64,6 +69,12 @@ function LookingForDriver({ selectedRide, pickup, destination }) {
           You’ll be notified once a driver accepts your ride
         </p>
       </div>
+      <button
+        onClick={() => setWaitingForDriver(true)}
+        className="fixed top-20 right-5 bg-black text-white px-4 py-2 z-50"
+      >
+        Show Waiting
+      </button>
     </div>
   );
 }

@@ -4,11 +4,11 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import "remixicon/fonts/remixicon.css";
 import { IoIosArrowDown } from "react-icons/io";
-import { FaUser } from "react-icons/fa";
 import LocationSearchPanel from "../components/LocationSearchPanel";
 import VehiclePanel from "../components/VehiclePanel";
 import ConfirmRide from "../components/ConfirmRide";
 import LookingForDriver from "../components/LookingForDriver";
+import WaitingForDriver from "../components/WaitingForDriver";
 
 function Home() {
   const [pickup, setPickup] = useState("");
@@ -18,11 +18,22 @@ function Home() {
   const [confirmRidePanel, setConfirmRidePanel] = useState(false);
   const [selectedRide, setSelectedRide] = useState(null);
   const [lookingForDriver, setLookingForDriver] = useState(false);
+  const [waitingForDriver, setWaitingForDriver] = useState(false);
+  const waitingForDriverRef = useRef(null);
   const lookingForDriverRef = useRef(null);
   const vehiclePanelRef = useRef(null);
   const panelRef = useRef(null);
   const panelCloseRef = useRef(null);
   const confirmRidePanelRef = useRef(null);
+
+  const driver = {
+    name: "Rakesh Kumar",
+    photo: "https://randomuser.me/api/portraits/men/32.jpg",
+    vehicleName: "Swift Dzire",
+    vehicleColor: "White",
+    vehicleNumber: "GJ 01 AB 2345",
+    eta: 3,
+  };
 
   const rides = [
     {
@@ -127,6 +138,22 @@ function Home() {
       });
     }
   }, [lookingForDriver]);
+
+  useGSAP(() => {
+    if (waitingForDriver) {
+      gsap.to(waitingForDriverRef.current, {
+        y: 0,
+        duration: 0.4,
+        ease: "power3.out",
+      });
+    } else {
+      gsap.to(waitingForDriverRef.current, {
+        y: "100%",
+        duration: 0.35,
+        ease: "power3.in",
+      });
+    }
+  }, [waitingForDriver]);
 
   return (
     <div className="h-screen relative overflow-hidden bg-black">
@@ -239,6 +266,19 @@ function Home() {
           selectedRide={selectedRide}
           pickup={pickup}
           destination={destination}
+          setWaitingForDriver={setWaitingForDriver}
+        />
+      </div>
+      <div
+        ref={waitingForDriverRef}
+        className="fixed bottom-0 left-0 w-full z-50"
+        style={{ transform: "translateY(100%)" }}
+      >
+        <WaitingForDriver
+          pickup={pickup}
+          destination={destination}
+          selectedRide={selectedRide}
+          driver={driver}
         />
       </div>
     </div>
